@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RF Drone Catalog — Frontend Mock v2</title>
+
+  <style>
+    :root {
+      --bg: #f3f4ee;
+      --panel: #ffffff;
+      --panel-soft: #f7f7f1;
+      --line: #d6d7cc;
+      --text: #1b2118;
+      --muted: #62685a;
+      --muted-2: #8d9284;
+      --accent: #65743a;      /* olive */
+      --accent-soft: #e9eddb;
+      --accent-dark: #3f4a20;
+      --red: #9f3f36;
+      --green: #4e6336;
+      --shadow: 0 4px 14px rgba(34, 40, 24, 0.07);
+      --radius: 14px;
+      --topbar-height: 72px;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #1f1f1b;
+      --panel: #2a2923;
+      --panel-soft: #333127;
+      --line: #474333;
+      --text: #ece7dc;
+      --muted: #b4aa96;
+      --muted-2: #8f866f;
+      --accent: #b08a58;      /* coyote */
+      --accent-soft: rgba(176, 138, 88, 0.18);
+      --accent-dark: #d1ad79;
+      --red: #d07264;
+      --green: #a6b576;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: var(--topbar-height) 1fr;
+    }
+
+    .topbar {
+      height: var(--topbar-height);
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 300px 1fr 280px;
+      align-items: center;
+      gap: 24px;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      font-size: 21px;
+    }
+
+    .icon-button:hover {
+      background: var(--panel-soft);
+      border-color: var(--line);
+    }
+
+    .brand-title { line-height: 1.05; }
+
+    .brand-title strong {
+      display: block;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 560px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 0 16px 0 44px;
+      outline: none;
+      box-shadow: 0 1px 4px rgba(20, 35, 70, 0.03);
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted-2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .about-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 650;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100vh - var(--topbar-height));
+      transition: grid-template-columns 160ms ease;
+    }
+
+    .layout.sidebar-collapsed { grid-template-columns: 0 1fr; }
+
+    .sidebar {
+      overflow: hidden;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 90%, transparent);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar-inner {
+      width: 320px;
+      height: calc(100vh - var(--topbar-height));
+      position: sticky;
+      top: var(--topbar-height);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-header {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filter-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .filter-scroll {
+      padding: 20px 24px 24px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .filter-section {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .filter-section:last-child { border-bottom: 0; }
+
+    .filter-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .count-pill {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .range-control { margin: 14px 0 18px; }
+
+    .range-label {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+
+    .range-control input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .range-inputs {
+      display: grid;
+      grid-template-columns: 1fr 20px 1fr;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .range-inputs input {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      background: var(--panel);
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .filter-footer {
+      border-top: 1px solid var(--line);
+      padding: 16px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--panel);
+    }
+
+    .button {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--accent-dark);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .button:hover { filter: brightness(0.98); }
+
+    .content {
+      min-width: 0;
+      padding: 28px;
+    }
+
+    .content-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .result-count {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .result-count strong { color: var(--text); }
+
+    .sort-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sort-area select {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 0 12px;
+      color: var(--text);
+    }
+
+    .view-toggle {
+      display: flex;
+      border-left: 1px solid var(--line);
+      padding-left: 14px;
+      gap: 8px;
+    }
+
+    .view-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .view-button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .cards {
+      display: grid;
+      gap: 14px;
+      padding-bottom: 42px;
+    }
+
+    .drone-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 22px;
+      overflow: hidden;
+    }
+
+    .image-wrap {
+      position: relative;
+      min-height: 228px;
+      border-radius: 10px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 15%, color-mix(in srgb, var(--panel) 55%, transparent), transparent 35%),
+        linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 80%, #dde3d0), var(--panel-soft));
+      border: 1px solid var(--line);
+    }
+
+    .image-wrap img {
+      width: 100%;
+      height: 100%;
+      min-height: 228px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .placeholder-plane {
+      width: 100%;
+      height: 100%;
+      min-height: 228px;
+      display: grid;
+      place-items: center;
+      color: color-mix(in srgb, var(--text) 48%, transparent);
+      text-align: center;
+      padding: 20px;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .placeholder-plane svg {
+      width: 145px;
+      max-width: 55%;
+      opacity: 0.45;
+      margin-bottom: 10px;
+    }
+
+    .placeholder-plane .ph-title {
+      font-size: 13px;
+      font-weight: 750;
+      color: color-mix(in srgb, var(--text) 60%, transparent);
+    }
+
+    .image-wrap.has-real-image .placeholder-plane {
+      display: none;
+    }
+
+    .card-body {
+      min-width: 0;
+      padding: 8px 6px 8px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-head {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .card-head h3 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 34px;
+      align-content: start;
+    }
+
+    .spec-row {
+      min-height: 32px;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .spec-label {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .spec-value {
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .category-tag {
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .empty-state {
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      padding: 30px;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1180px) {
+      .topbar { grid-template-columns: 260px 1fr 160px; }
+      .drone-card { grid-template-columns: 280px 1fr; }
+      .spec-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        height: auto;
+        padding: 14px 18px;
+      }
+
+      .top-actions { display: none; }
+
+      .app { grid-template-rows: auto 1fr; }
+
+      .layout,
+      .layout.sidebar-collapsed {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar { display: none; }
+
+      .content { padding: 18px; }
+
+      .content-bar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .drone-card { grid-template-columns: 1fr; }
+
+      .card-body { padding: 2px 2px 6px; }
+    }
+
+    @media (max-width: 560px) {
+      .spec-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+        padding: 7px 0;
+      }
+
+      .spec-value {
+        text-align: left;
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script>
+  const IMAGE_BASE = "../drone-images/";
+
+  const drones = [
+    {
+      name: "Орлан-10",
+      slug: "orlan_10",
+      category: "Розвідувальні",
+      categoryType: "recon",
+      image: "orlan_10_01.png",
+      weight: "18 кг",
+      wingspan: "3.1 м",
+      speed: "150 км/год",
+      ceiling: "5000 м",
+      range: "300 км",
+      endurance: "16 год",
+      engine: "1 × ДВЗ",
+      payload: "5 кг",
+      price: "$90,000"
+    },
+    {
+      name: "ZALA Z-16 E5",
+      slug: "zala_z_16_e5",
+      category: "Розвідувальні",
+      categoryType: "recon",
+      image: "zala_z_16_e5_01.png",
+      weight: "35 кг",
+      wingspan: "5.3 м",
+      speed: "110 км/год",
+      ceiling: "5000 м",
+      range: "200 км",
+      endurance: "6 год",
+      engine: "1 × електродвигун",
+      payload: "—",
+      price: "$100,000"
+    },
+    {
+      name: "Shahed-136 / Герань-2",
+      slug: "shahed_136_heran_2",
+      category: "Камікадзе",
+      categoryType: "kamikaze",
+      image: "shahed_136_heran_2_01.png",
+      weight: "50 кг",
+      wingspan: "2.5 м",
+      speed: "200 км/год",
+      ceiling: "4000 м",
+      range: "2500 км",
+      endurance: "—",
+      engine: "1 × ДВЗ",
+      payload: "50 кг",
+      price: "$20,000"
+    },
+    {
+      name: "Орион",
+      slug: "oryon",
+      category: "Ударні",
+      categoryType: "strike",
+      image: "oryon_01.png",
+      weight: "1150 кг",
+      wingspan: "16.3 м",
+      speed: "200 км/год",
+      ceiling: "7500 м",
+      range: "250 км",
+      endurance: "24 год",
+      engine: "1 × ДВЗ",
+      payload: "200 кг",
+      price: "$6,000,000"
+    }
+  ];
+
+  const categories = [
+    { label: "Розвідувальні", count: 16 },
+    { label: "Камікадзе", count: 9 },
+    { label: "Ударні", count: 5 }
+  ];
+
+  const engineTypes = [
+    { label: "ДВЗ", count: 11 },
+    { label: "електродвигун", count: 17 },
+    { label: "реактивний", count: 1 },
+    { label: "турбореактивний", count: 1 }
+  ];
+
+  let sidebarOpen = true;
+  let query = "";
+  let selectedCategories = [];
+  let sortMode = "name";
+
+  const root = document.getElementById("root");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function getFilteredDrones() {
+    let result = drones.filter((drone) => {
+      const matchesName = drone.name.toLowerCase().includes(query.trim().toLowerCase());
+      const matchesCategory =
+        selectedCategories.length === 0 || selectedCategories.includes(drone.category);
+
+      return matchesName && matchesCategory;
+    });
+
+    if (sortMode === "name") {
+      result = [...result].sort((a, b) => a.name.localeCompare(b.name, "uk"));
+    }
+
+    if (sortMode === "category") {
+      result = [...result].sort((a, b) => a.category.localeCompare(b.category, "uk"));
+    }
+
+    return result;
+  }
+
+  function toggleCategory(category) {
+    if (selectedCategories.includes(category)) {
+      selectedCategories = selectedCategories.filter((item) => item !== category);
+    } else {
+      selectedCategories = [...selectedCategories, category];
+    }
+    render();
+  }
+
+  function resetFilters() {
+    query = "";
+    selectedCategories = [];
+    sortMode = "name";
+    render();
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute("data-theme") || "light";
+    html.setAttribute("data-theme", current === "light" ? "dark" : "light");
+  }
+
+  function planeSvg() {
+    return `
+      <svg viewBox="0 0 260 120" fill="none" aria-hidden="true">
+        <path d="M20 62L112 48L143 14C149 7 162 10 161 21L156 48L236 59C244 60 244 72 236 73L156 84L161 100C164 110 151 116 144 108L113 84L20 71C12 70 12 63 20 62Z" fill="currentColor"/>
+        <path d="M122 49L136 84" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  function spec(label, value) {
+    return `
+      <div class="spec-row">
+        <div class="spec-label">${escapeHtml(label)}:</div>
+        <div class="spec-value">${escapeHtml(value)}</div>
+      </div>
+    `;
+  }
+
+  function renderDroneCard(drone) {
+    const imagePath = `${IMAGE_BASE}${drone.image}`;
+
+    return `
+      <article class="drone-card">
+        <div class="image-wrap">
+          <div class="placeholder-plane">
+            <div>
+              ${planeSvg()}
+              <div class="ph-title">${escapeHtml(drone.name)}</div>
+            </div>
+          </div>
+          <img
+            src="${escapeHtml(imagePath)}"
+            alt="${escapeHtml(drone.name)}"
+            onload="this.parentElement.classList.add('has-real-image')"
+            onerror="this.style.display='none'"
+          />
+        </div>
+
+        <div class="card-body">
+          <div class="card-head">
+            <h3>${escapeHtml(drone.name)}</h3>
+          </div>
+
+          <div class="spec-list">
+            ${spec("Вага", drone.weight)}
+            ${spec("Розмах крил", drone.wingspan)}
+            ${spec("Макс. швидкість", drone.speed)}
+            ${spec("Стеля", drone.ceiling)}
+            ${spec("Дальність", drone.range)}
+            ${spec("Тривалість польоту", drone.endurance)}
+            ${spec("Двигун", drone.engine)}
+            ${spec("Корисне навантаження / БЧ", drone.payload)}
+            ${spec("Ціна", drone.price)}
+          </div>
+
+          <div class="card-footer">
+            <span class="category-tag">#${escapeHtml(drone.category)}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderFilterSection(title, content) {
+    return `
+      <section class="filter-section">
+        <div class="filter-title">
+          <span>${escapeHtml(title)}</span>
+          <span>⌄</span>
+        </div>
+        ${content}
+      </section>
+    `;
+  }
+
+  function renderRangeMock(label, max) {
+    return `
+      <div class="range-control">
+        <div class="range-label">
+          <span>${escapeHtml(label)}</span>
+        </div>
+        <input type="range" min="0" max="${escapeHtml(max)}" value="${escapeHtml(max)}" />
+        <div class="range-inputs">
+          <input value="0" readonly />
+          <span>—</span>
+          <input value="${escapeHtml(max)}" readonly />
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const filtered = getFilteredDrones();
+
+    root.innerHTML = `
+      <div class="app">
+        <header class="topbar">
+          <div class="brand">
+            <button class="icon-button" id="sidebarToggle" title="Фільтри">☰</button>
+            <div class="brand-title">
+              <strong>RF Drone Catalog</strong>
+              <span>Каталог БпЛА</span>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input id="searchInput" value="${escapeHtml(query)}" placeholder="Пошук за назвою дрона..." />
+          </div>
+
+          <div class="top-actions">
+            <button class="icon-button" id="themeToggle" title="Змінити тему">☼</button>
+          </div>
+        </header>
+
+        <main class="${sidebarOpen ? "layout" : "layout sidebar-collapsed"}">
+          <aside class="sidebar">
+            <div class="sidebar-inner">
+              <div class="filter-header">
+                <h2>Фільтри</h2>
+                <button class="icon-button" id="closeSidebar" title="Закрити">×</button>
+              </div>
+
+              <div class="filter-scroll">
+                ${renderFilterSection(
+                  "Категорія",
+                  categories.map((category) => `
+                    <label class="check-row">
+                      <input
+                        type="checkbox"
+                        data-category="${escapeHtml(category.label)}"
+                        ${selectedCategories.includes(category.label) ? "checked" : ""}
+                      />
+                      <span>${escapeHtml(category.label)}</span>
+                      <span class="count-pill">${escapeHtml(category.count)}</span>
+                    </label>
+                  `).join("")
+                )}
+
+                ${renderFilterSection(
+                  "Тип двигуна",
+                  engineTypes.map((engine) => `
+                    <label class="check-row">
+                      <input type="checkbox" />
+                      <span>${escapeHtml(engine.label)}</span>
+                      <span class="count-pill">${escapeHtml(engine.count)}</span>
+                    </label>
+                  `).join("")
+                )}
+
+                ${renderFilterSection(
+                  "Числові параметри",
+                  [
+                    renderRangeMock("Вага, кг", "1200"),
+                    renderRangeMock("Розмах крил, м", "20"),
+                    renderRangeMock("Швидкість, км/год", "1000"),
+                    renderRangeMock("Дальність, км", "3000"),
+                    renderRangeMock("Стеля, м", "15000"),
+                    renderRangeMock("Ціна, USD", "10000000")
+                  ].join("")
+                )}
+
+                <div class="note">
+                  Це статичний HTML mock без backend. Дані й фільтри частково демонстраційні.
+                  Картинки беруться з <code>../drone-images/</code>, якщо файл лежить у <code>base-documents/</code>.
+                </div>
+              </div>
+
+              <div class="filter-footer">
+                <button class="button" id="resetFilters">Скинути</button>
+                <button class="button primary">Застосувати</button>
+              </div>
+            </div>
+          </aside>
+
+          <section class="content">
+            <div class="content-bar">
+              <div class="result-count">
+                Знайдено: <strong>${filtered.length}</strong> дронів
+              </div>
+
+              <div class="sort-area">
+                <span>Сортування:</span>
+                <select id="sortSelect">
+                  <option value="name" ${sortMode === "name" ? "selected" : ""}>За назвою (А–Я)</option>
+                  <option value="category" ${sortMode === "category" ? "selected" : ""}>За категорією</option>
+                </select>
+
+                <div class="view-toggle">
+                  <button class="view-button active" title="Картки">▦</button>
+                  <button class="view-button" title="Список">☷</button>
+                </div>
+              </div>
+            </div>
+
+            ${
+              filtered.length === 0
+                ? `
+                  <div class="empty-state">
+                    <div>
+                      <h3>Нічого не знайдено</h3>
+                      <p>Зміни пошуковий запит або скинь фільтри.</p>
+                    </div>
+                  </div>
+                `
+                : `<div class="cards">${filtered.map(renderDroneCard).join("")}</div>`
+            }
+          </section>
+        </main>
+
+        <footer class="footer">
+          <span>RF Drone Catalog © 2026</span>
+          <span>|</span>
+          <span>Дані для ознайомчих цілей</span>
+        </footer>
+      </div>
+    `;
+
+    document.getElementById("sidebarToggle").addEventListener("click", () => {
+      sidebarOpen = !sidebarOpen;
+      render();
+    });
+
+    const closeSidebar = document.getElementById("closeSidebar");
+    if (closeSidebar) {
+      closeSidebar.addEventListener("click", () => {
+        sidebarOpen = false;
+        render();
+      });
+    }
+
+    const themeToggle = document.getElementById("themeToggle");
+    if (themeToggle) {
+      themeToggle.addEventListener("click", toggleTheme);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (event) => {
+      query = event.target.value;
+      render();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (event) => {
+      sortMode = event.target.value;
+      render();
+    });
+
+    document.getElementById("resetFilters").addEventListener("click", resetFilters);
+
+    document.querySelectorAll("input[data-category]").forEach((checkbox) => {
+      checkbox.addEventListener("change", (event) => {
+        toggleCategory(event.target.dataset.category);
+      });
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8010:8010"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_BACKEND_PROXY_TARGET: "http://backend:8010"
+    depends_on:
+      - backend
+    ports:
+      - "5174:5174"
